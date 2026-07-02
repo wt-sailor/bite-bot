@@ -1,15 +1,21 @@
-'use client';
+"use client";
 
-import React from 'react';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import React from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import {
-  LayoutDashboard, ChefHat, MessageSquare,
-  Sparkles, UtensilsCrossed, LogOut, X, Flame, Sliders,
-  BookOpen
-} from 'lucide-react';
-import { useAuthStore } from '@/store/authStore';
-import { cn } from '@/lib/utils';
+  LayoutDashboard,
+  ChefHat,
+  MessageSquare,
+  Sparkles,
+  UtensilsCrossed,
+  LogOut,
+  X,
+  Sliders,
+  BookOpen,
+} from "lucide-react";
+import { useAuthStore } from "@/store/authStore";
+import { cn } from "@/lib/utils";
 
 interface SidebarProps {
   isOpen?: boolean;
@@ -19,31 +25,31 @@ interface SidebarProps {
 
 const menuGroups = [
   {
-    group: 'Kitchen',
+    group: "Kitchen",
+    items: [{ name: "Dashboard", href: "/dashboard", icon: LayoutDashboard }],
+  },
+  {
+    group: "Recipes",
     items: [
-      { name: 'Dashboard',         href: '/dashboard',   icon: LayoutDashboard },
+      { name: "My Recipes", href: "/recipes/my", icon: ChefHat },
+      { name: "Community Recipes", href: "/recipes", icon: BookOpen },
     ],
   },
   {
-    group: 'Recipes',
+    group: "AI Suite",
     items: [
-      { name: 'My Recipes',        href: '/recipes/my',  icon: ChefHat },
-      { name: 'Community Recipes', href: '/recipes',     icon: BookOpen },
+      { name: "Chat Assistant", href: "/ai/chat", icon: MessageSquare },
+      { name: "Recipe Generator", href: "/ai/generate", icon: Sparkles },
+      {
+        name: "Ingredient Matcher",
+        href: "/ai/suggest",
+        icon: UtensilsCrossed,
+      },
     ],
   },
   {
-    group: 'AI Suite',
-    items: [
-      { name: 'Chat Assistant',     href: '/ai/chat',     icon: MessageSquare },
-      { name: 'Recipe Generator',   href: '/ai/generate', icon: Sparkles },
-      { name: 'Ingredient Matcher', href: '/ai/suggest',  icon: UtensilsCrossed },
-    ],
-  },
-  {
-    group: 'Settings',
-    items: [
-      { name: 'Settings & Profile',  href: '/settings',    icon: Sliders },
-    ],
+    group: "Settings",
+    items: [{ name: "Settings & Profile", href: "/settings", icon: Sliders }],
   },
 ];
 
@@ -51,8 +57,10 @@ export function Sidebar({ isOpen = false, onClose, className }: SidebarProps) {
   const pathname = usePathname();
   const { user, logout } = useAuthStore();
 
-  const handleLinkClick = () => { if (onClose) onClose(); };
-  const initial = user?.name?.charAt(0)?.toUpperCase() ?? '?';
+  const handleLinkClick = () => {
+    if (onClose) onClose();
+  };
+  const initial = user?.name?.charAt(0)?.toUpperCase() ?? "?";
 
   return (
     <>
@@ -67,13 +75,15 @@ export function Sidebar({ isOpen = false, onClose, className }: SidebarProps) {
 
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-64 flex-col',
+          "fixed inset-y-0 left-0 z-50 flex w-64 flex-col",
           /* Light mode: warm cream white. Dark mode: soft dark gray (not black) */
-          'bg-orange-50 border-r border-orange-200',
-          'dark:bg-zinc-800 dark:border-zinc-700',
-          'transition-transform duration-300 ease-in-out',
-          'lg:static lg:translate-x-0',
-          isOpen ? 'translate-x-0 shadow-xl shadow-orange-900/10 dark:shadow-black/40' : '-translate-x-full',
+          "bg-orange-50 border-r border-orange-200",
+          "dark:bg-zinc-800 dark:border-zinc-700",
+          "transition-transform duration-300 ease-in-out",
+          "lg:static lg:translate-x-0",
+          isOpen
+            ? "translate-x-0 shadow-xl shadow-orange-900/10 dark:shadow-black/40"
+            : "-translate-x-full",
           className,
         )}
       >
@@ -84,7 +94,11 @@ export function Sidebar({ isOpen = false, onClose, className }: SidebarProps) {
             onClick={handleLinkClick}
             className="flex items-center gap-2.5 group"
           >
-            <img src="/logo.svg" alt="BiteBot Logo" className="h-10 w-auto dark:brightness-110" />
+            <img
+              src="/logo.svg"
+              alt="BiteBot Logo"
+              className="h-10 w-auto dark:brightness-110"
+            />
           </Link>
 
           {onClose && (
@@ -109,12 +123,23 @@ export function Sidebar({ isOpen = false, onClose, className }: SidebarProps) {
               <ul className="space-y-0.5">
                 {group.items.map((item) => {
                   let isActive = false;
-                  if (item.href === '/recipes/my') {
-                    isActive = pathname.startsWith('/recipes/my') || pathname.startsWith('/recipes/create') || pathname.endsWith('/edit');
-                  } else if (item.href === '/recipes') {
-                    isActive = pathname === '/recipes' || (pathname.startsWith('/recipes/') && !pathname.startsWith('/recipes/my') && !pathname.startsWith('/recipes/create') && !pathname.endsWith('/edit'));
+                  if (item.href === "/recipes/my") {
+                    isActive =
+                      pathname.startsWith("/recipes/my") ||
+                      pathname.startsWith("/recipes/create") ||
+                      pathname.endsWith("/edit");
+                  } else if (item.href === "/recipes") {
+                    isActive =
+                      pathname === "/recipes" ||
+                      (pathname.startsWith("/recipes/") &&
+                        !pathname.startsWith("/recipes/my") &&
+                        !pathname.startsWith("/recipes/create") &&
+                        !pathname.endsWith("/edit"));
                   } else {
-                    isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(`${item.href}/`));
+                    isActive =
+                      pathname === item.href ||
+                      (item.href !== "/dashboard" &&
+                        pathname.startsWith(`${item.href}/`));
                   }
                   const Icon = item.icon;
                   return (
@@ -123,27 +148,24 @@ export function Sidebar({ isOpen = false, onClose, className }: SidebarProps) {
                         href={item.href}
                         onClick={handleLinkClick}
                         className={cn(
-                          'flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-150',
+                          "flex cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-150",
                           isActive
-                            /* Light active: soft orange bg + orange text */
-                            ? 'bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300'
-                            /* Light inactive: muted stone, hover warm */
-                            : 'text-stone-500 hover:bg-orange-100/70 hover:text-orange-700 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-100',
+                            ? /* Light active: soft orange bg + orange text */
+                              "bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-300"
+                            : /* Light inactive: muted stone, hover warm */
+                              "text-stone-500 hover:bg-orange-100/70 hover:text-orange-700 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-100",
                         )}
                       >
                         <Icon
                           className={cn(
-                            'h-4 w-4 shrink-0 transition-colors duration-150',
+                            "h-4 w-4 shrink-0 transition-colors duration-150",
                             isActive
-                              ? 'text-orange-600 dark:text-orange-400'
-                              : 'text-orange-300 dark:text-zinc-500',
+                              ? "text-orange-600 dark:text-orange-400"
+                              : "text-orange-300 dark:text-zinc-500",
                           )}
                           aria-hidden="true"
                         />
                         <span className="truncate">{item.name}</span>
-                        {isActive && (
-                          <span className="ml-auto h-1.5 w-1.5 shrink-0 rounded-full bg-orange-500 dark:bg-orange-400" />
-                        )}
                       </Link>
                     </li>
                   );
@@ -161,8 +183,12 @@ export function Sidebar({ isOpen = false, onClose, className }: SidebarProps) {
                 {initial}
               </div>
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-stone-800 dark:text-zinc-100">{user.name}</p>
-                <p className="truncate text-xs text-stone-400 dark:text-zinc-500">{user.email}</p>
+                <p className="truncate text-sm font-semibold text-stone-800 dark:text-zinc-100">
+                  {user.name}
+                </p>
+                <p className="truncate text-xs text-stone-400 dark:text-zinc-500">
+                  {user.email}
+                </p>
               </div>
             </div>
           )}

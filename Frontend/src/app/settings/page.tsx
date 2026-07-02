@@ -143,6 +143,7 @@ export default function SettingsPage() {
   const [model, setModel] = useState("");
   const [showKey, setShowKey] = useState(false);
   const [setAsActive, setSetAsActive] = useState(true);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [configToDelete, setConfigToDelete] = useState<any | null>(null);
 
   const handleDeleteConfirm = () => {
