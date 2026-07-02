@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from "react";
 import {
-  Sliders,
   ShieldCheck,
   Key,
   Cpu,
@@ -11,15 +10,11 @@ import {
   EyeOff,
   Save,
   Activity,
-  Sparkles,
   CheckCircle2,
   Trash2,
   Plus,
-  Sparkle,
-  Bot,
   User,
   UserCheck,
-  Utensils,
 } from "lucide-react";
 import { PageContainer } from "@/components/common/PageContainer";
 import { PageHeader } from "@/components/common/PageHeader";
@@ -39,6 +34,7 @@ import {
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
+import * as Dialog from "@radix-ui/react-dialog";
 
 export default function SettingsPage() {
   // Query Profile
@@ -76,6 +72,7 @@ export default function SettingsPage() {
   // Sync profile details on load
   useEffect(() => {
     if (profile) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setProfileName(profile.name || "");
       const pref = profile.dietaryPreference || "none";
       if (pref === "none" || pref === "veg" || pref === "vegan") {
@@ -133,6 +130,7 @@ export default function SettingsPage() {
     }
   };
 
+  const provider = "custom";
   const isSaving = createConfigMutation.isPending;
   const isTesting = testConnectionMutation.isPending;
   const isUpdatingProfile = updateProfileMutation.isPending;
@@ -140,7 +138,6 @@ export default function SettingsPage() {
   // Add new config states
   const [showAddForm, setShowAddForm] = useState(false);
   const [name, setName] = useState("");
-  const [provider, setProvider] = useState("custom");
   const [apiKey, setApiKey] = useState("");
   const [baseUrl, setBaseUrl] = useState("");
   const [model, setModel] = useState("");
@@ -171,12 +168,10 @@ export default function SettingsPage() {
       finalPreference = `custom:${allowedProteins.join(",")}`;
     }
 
-    updateProfileMutation.mutate(
-      {
-        name: profileName.trim(),
-        dietaryPreference: finalPreference,
-      }
-    );
+    updateProfileMutation.mutate({
+      name: profileName.trim(),
+      dietaryPreference: finalPreference,
+    });
   };
 
   // Update Password
@@ -373,8 +368,8 @@ export default function SettingsPage() {
                     {dietType !== "custom" && (
                       <p className="text-[10px] text-stone-400 dark:text-zinc-550 italic">
                         Selections are pre-configured based on your general Diet
-                        Type. Choose "Custom / Flexitarian" to toggle specific
-                        foods individually.
+                        Type. Choose &ldquo;Custom / Flexitarian&rdquo; to
+                        toggle specific foods individually.
                       </p>
                     )}
                   </div>
@@ -674,24 +669,47 @@ export default function SettingsPage() {
           )}
         </div>
 
-        {/* Form panel to add configuration */}
-        {showAddForm && (
-          <div className="bg-white border border-orange-100/60 rounded-2xl p-6 dark:border-zinc-800 dark:bg-zinc-950 shadow-sm space-y-5 animate-in fade-in slide-in-from-top-3 duration-250">
-            <div className="flex items-center justify-between pb-3 border-b border-orange-50 dark:border-zinc-900">
-              <div className="flex items-center gap-2 text-orange-600 dark:text-orange-400 font-semibold text-sm">
-                <Plus className="h-4.5 w-4.5" />
-                <span>Add Custom AI Integration</span>
+        <Dialog.Root open={showAddForm} onOpenChange={setShowAddForm}>
+          <Dialog.Portal>
+            <Dialog.Overlay className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm transition-opacity" />
+            <Dialog.Content
+              onPointerDownOutside={(e) => e.preventDefault()}
+              className="fixed left-1/2 top-1/2 z-50 w-full max-w-lg -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-stone-200 bg-white p-6 shadow-xl transition-all duration-200 dark:border-zinc-800 dark:bg-zinc-950 focus:outline-none"
+            >
+              <div className="flex items-center justify-between pb-3 border-b border-orange-50 dark:border-zinc-900">
+                <Dialog.Title className="flex items-center gap-2 text-orange-600 dark:text-orange-400 font-bold text-sm">
+                  <Plus className="h-4.5 w-4.5" />
+                  <span>Add Custom AI Integration</span>
+                </Dialog.Title>
+                <button
+                  onClick={() => setShowAddForm(false)}
+                  className="text-stone-400 hover:text-stone-600 text-xs font-semibold"
+                >
+                  Cancel
+                </button>
               </div>
-              <button
-                onClick={() => setShowAddForm(false)}
-                className="text-stone-400 hover:text-stone-600 text-xs font-semibold"
-              >
-                Cancel
-              </button>
-            </div>
 
-            <form onSubmit={handleAddConfig} className="space-y-4">
-              <div className="grid gap-4 sm:grid-cols-2">
+              <form
+                onSubmit={handleAddConfig}
+                className="space-y-4 mt-4"
+                autoComplete="off"
+              >
+                {/* Dummy hidden credentials elements to intercept browser autofill */}
+                <input
+                  type="text"
+                  className="sr-only"
+                  aria-hidden="true"
+                  autoComplete="username"
+                  tabIndex={-1}
+                />
+                <input
+                  type="password"
+                  className="sr-only"
+                  aria-hidden="true"
+                  autoComplete="current-password"
+                  tabIndex={-1}
+                />
+
                 {/* Integration Name */}
                 <div className="space-y-1.5">
                   <label className="block text-xs font-bold uppercase tracking-wider text-stone-500">
@@ -703,128 +721,112 @@ export default function SettingsPage() {
                     onChange={(e) => setName(e.target.value)}
                     required
                     disabled={isSaving || isTesting}
+                    autoComplete="new-password"
                   />
                 </div>
 
-                {/* Provider Category (Defaults to custom) */}
+                {/* API Key */}
                 <div className="space-y-1.5">
                   <label className="block text-xs font-bold uppercase tracking-wider text-stone-500">
-                    Provider Category
+                    API Authorization Key
                   </label>
-                  <Select
-                    value={provider}
-                    onChange={(e) => setProvider(e.target.value)}
-                    disabled={isSaving || isTesting}
-                    options={[
-                      {
-                        value: "custom",
-                        label: "Custom OpenAI-Compatible API",
-                      },
-                    ]}
-                  />
+                  <div className="relative">
+                    <Input
+                      placeholder="sk-..."
+                      type={showKey ? "text" : "password"}
+                      value={apiKey}
+                      onChange={(e) => setApiKey(e.target.value)}
+                      disabled={isSaving || isTesting}
+                      className="pr-10"
+                      autoComplete="new-password"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowKey(!showKey)}
+                      className="absolute inset-y-0 right-0 flex items-center pr-3 text-stone-400 hover:text-stone-600 dark:hover:text-zinc-200"
+                    >
+                      {showKey ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </button>
+                  </div>
                 </div>
-              </div>
 
-              {/* API Key */}
-              <div className="space-y-1.5">
-                <label className="block text-xs font-bold uppercase tracking-wider text-stone-500">
-                  API Authorization Key
-                </label>
-                <div className="relative">
-                  <Input
-                    placeholder="sk-..."
-                    type={showKey ? "text" : "password"}
-                    value={apiKey}
-                    onChange={(e) => setApiKey(e.target.value)}
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {/* Base URL (Endpoints) */}
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-stone-500">
+                      API Endpoint (Base URL)
+                    </label>
+                    <Input
+                      placeholder="e.g. https://openrouter.ai/api/v1"
+                      value={baseUrl}
+                      onChange={(e) => setBaseUrl(e.target.value)}
+                      disabled={isSaving || isTesting}
+                    />
+                  </div>
+
+                  {/* Model Name */}
+                  <div className="space-y-1.5">
+                    <label className="block text-xs font-bold uppercase tracking-wider text-stone-500">
+                      Model Identifier
+                    </label>
+                    <Input
+                      placeholder="e.g. google/gemini-2.5-flash"
+                      value={model}
+                      onChange={(e) => setModel(e.target.value)}
+                      disabled={isSaving || isTesting}
+                    />
+                  </div>
+                </div>
+
+                {/* Set Active Checkbox */}
+                <div className="flex items-center gap-2 pt-1">
+                  <input
+                    type="checkbox"
+                    id="setActiveCheckbox"
+                    checked={setAsActive}
+                    onChange={(e) => setSetAsActive(e.target.checked)}
                     disabled={isSaving || isTesting}
-                    className="pr-10"
+                    className="rounded border-stone-300 text-orange-600 focus:ring-orange-500 h-4 w-4"
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowKey(!showKey)}
-                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-stone-400 hover:text-stone-600 dark:hover:text-zinc-200"
+                  <label
+                    htmlFor="setActiveCheckbox"
+                    className="text-xs text-stone-600 dark:text-zinc-400 font-semibold cursor-pointer"
                   >
-                    {showKey ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                {/* Base URL (Endpoints) */}
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-500">
-                    API Endpoint (Base URL)
+                    Activate this configuration immediately upon saving
                   </label>
-                  <Input
-                    placeholder="e.g. https://openrouter.ai/api/v1"
-                    value={baseUrl}
-                    onChange={(e) => setBaseUrl(e.target.value)}
-                    disabled={isSaving || isTesting}
-                  />
                 </div>
 
-                {/* Model Name */}
-                <div className="space-y-1.5">
-                  <label className="block text-xs font-bold uppercase tracking-wider text-stone-500">
-                    Model Identifier
-                  </label>
-                  <Input
-                    placeholder="e.g. google/gemini-2.5-flash"
-                    value={model}
-                    onChange={(e) => setModel(e.target.value)}
-                    disabled={isSaving || isTesting}
-                  />
+                {/* Form Controls */}
+                <div className="flex justify-end gap-3 pt-3 border-t border-orange-50 dark:border-zinc-900">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleTestConnection}
+                    disabled={isSaving || isTesting || !apiKey}
+                    isLoading={isTesting}
+                    className="gap-2 border-orange-200 hover:bg-orange-50 dark:border-zinc-800 dark:hover:bg-zinc-900"
+                  >
+                    <Activity className="h-4 w-4 text-orange-500" />
+                    Test Connection
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={isSaving || isTesting || !name.trim()}
+                    isLoading={isSaving}
+                    className="gap-2 bg-orange-600 hover:bg-orange-700 text-white cursor-pointer"
+                  >
+                    <Save className="h-4 w-4" />
+                    Save Integration
+                  </Button>
                 </div>
-              </div>
-
-              {/* Set Active Checkbox */}
-              <div className="flex items-center gap-2 pt-1">
-                <input
-                  type="checkbox"
-                  id="setActiveCheckbox"
-                  checked={setAsActive}
-                  onChange={(e) => setSetAsActive(e.target.checked)}
-                  disabled={isSaving || isTesting}
-                  className="rounded border-stone-300 text-orange-600 focus:ring-orange-500 h-4 w-4"
-                />
-                <label
-                  htmlFor="setActiveCheckbox"
-                  className="text-xs text-stone-600 dark:text-zinc-400 font-semibold cursor-pointer"
-                >
-                  Activate this configuration immediately upon saving
-                </label>
-              </div>
-
-              {/* Form Controls */}
-              <div className="flex justify-end gap-3 pt-3 border-t border-orange-50 dark:border-zinc-900">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={handleTestConnection}
-                  disabled={isSaving || isTesting || !apiKey}
-                  isLoading={isTesting}
-                  className="gap-2 border-orange-200 hover:bg-orange-50 dark:border-zinc-800 dark:hover:bg-zinc-900"
-                >
-                  <Activity className="h-4 w-4 text-orange-500" />
-                  Test Connection
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={isSaving || isTesting || !name.trim()}
-                  isLoading={isSaving}
-                  className="gap-2 bg-orange-600 hover:bg-orange-700 text-white cursor-pointer"
-                >
-                  <Save className="h-4 w-4" />
-                  Save Integration
-                </Button>
-              </div>
-            </form>
-          </div>
-        )}
+              </form>
+            </Dialog.Content>
+          </Dialog.Portal>
+        </Dialog.Root>
       </div>
 
       <ConfirmDialog
