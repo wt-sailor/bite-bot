@@ -136,6 +136,7 @@ function parseSuggestionsMarkdown(markdown: string): Recipe[] {
   
   let currentRecipe: Partial<Recipe> | null = null;
   let index = 0;
+  let currentField: 'none' | 'description' | 'steps' = 'none';
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -143,35 +144,67 @@ function parseSuggestionsMarkdown(markdown: string): Recipe[] {
 
     // Remove bolding asterisks to make parsing easy and robust
     const cleanLine = line.replace(/\*\*/g, '').trim();
-    const lowerLine = cleanLine.toLowerCase();
 
-    // Check for recipe start: e.g. "1. Lemon Rosemary Chicken"
-    const match = cleanLine.match(/^\d+\.\s*(.*)$/);
-    if (match) {
-      if (currentRecipe) {
-        suggestions.push(currentRecipe as Recipe);
+    // Check for recipe start: supports "1. Title", "### 1. Title", "### Title"
+    const titleMatch = cleanLine.match(/^(?:###?\s+)?\d+\.\s*(.*)$/) || cleanLine.match(/^###\s+(.*)$/);
+    if (titleMatch) {
+      const potentialTitle = titleMatch[1].trim();
+      const lowerPotential = potentialTitle.toLowerCase();
+      
+      // Prevent false matches on sections like description or instructions
+      if (
+        !lowerPotential.startsWith('description') && 
+        !lowerPotential.startsWith('key steps') && 
+        !lowerPotential.startsWith('instruction') && 
+        !lowerPotential.startsWith('ingredient')
+      ) {
+        if (currentRecipe) {
+          suggestions.push(currentRecipe as Recipe);
+        }
+        currentRecipe = {
+          id: `suggested-${index++}`,
+          title: potentialTitle,
+          description: '',
+          cuisine: 'Suggested',
+          difficulty: 'medium',
+          cookTimeMinutes: 20,
+          servings: 4,
+          ingredients: [],
+          steps: [],
+          tags: ['suggested'],
+        };
+        currentField = 'none';
+        continue;
       }
-      currentRecipe = {
-        id: `suggested-${index++}`,
-        title: match[1].trim(),
-        description: '',
-        cuisine: 'Suggested',
-        difficulty: 'medium',
-        cookTimeMinutes: 20,
-        servings: 4,
-        ingredients: [],
-        steps: [],
-        tags: ['suggested'],
-      };
-      continue;
     }
 
     if (currentRecipe) {
-      if (lowerLine.startsWith('description:')) {
-        currentRecipe.description = cleanLine.substring(12).trim();
-      } else if (lowerLine.startsWith('key steps:')) {
-        const stepText = cleanLine.substring(10).trim();
-        currentRecipe.steps = [stepText];
+      const descMatch = cleanLine.match(/^(?:[-*+]\s+)?description\s*:\s*(.*)$/i);
+      const stepsMatch = cleanLine.match(/^(?:[-*+]\s+)?(?:key\s+)?(?:steps|instructions)\s*:\s*(.*)$/i);
+
+      if (descMatch) {
+        currentRecipe.description = descMatch[1].trim();
+        currentField = currentRecipe.description ? 'none' : 'description';
+      } else if (stepsMatch) {
+        const stepVal = stepsMatch[1].trim();
+        if (stepVal) {
+          currentRecipe.steps = [stepVal];
+        }
+        currentField = 'steps';
+      } else {
+        // Multi-line continuation parsing
+        if (currentField === 'description') {
+          currentRecipe.description = (currentRecipe.description + ' ' + cleanLine).trim();
+        } else if (currentField === 'steps') {
+          if (cleanLine.startsWith('-') || cleanLine.startsWith('*') || /^\d+\./.test(cleanLine)) {
+            const stepText = cleanLine.replace(/^[-*+]\s+/, '').replace(/^\d+\.\s*/, '').trim();
+            if (stepText) {
+              currentRecipe.steps = [...(currentRecipe.steps || []), stepText];
+            }
+          } else {
+            currentRecipe.steps = [...(currentRecipe.steps || []), cleanLine];
+          }
+        }
       }
     }
   }
@@ -194,9 +227,16 @@ export interface GenerateRecipePayload {
 
 function cleanAndParseJson(raw: string): any {
   let cleaned = raw.trim();
-  if (cleaned.startsWith('```')) {
+  
+  // Find first { and last } to safely extract JSON object and bypass any LLM conversational padding
+  const firstBrace = cleaned.indexOf('{');
+  const lastBrace = cleaned.lastIndexOf('}');
+  if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+    cleaned = cleaned.substring(firstBrace, lastBrace + 1);
+  } else if (cleaned.startsWith('```')) {
     cleaned = cleaned.replace(/^```(?:json)?\n?/i, '').replace(/\n?```$/i, '').trim();
   }
+  
   const parsed = JSON.parse(cleaned);
   if (typeof parsed === 'string') {
     return cleanAndParseJson(parsed);

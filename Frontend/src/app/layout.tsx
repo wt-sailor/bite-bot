@@ -12,6 +12,10 @@ const outfitFont = Outfit({
 export const metadata: Metadata = {
   title: 'BiteBot — AI Cooking & Recipe Assistant',
   description: 'Craft customized recipes, discover dishes matching your ingredients, and chat with your personal AI kitchen coach.',
+  icons: {
+    icon: '/favicon.svg',
+    apple: '/favicon.svg',
+  },
 };
 
 export default function RootLayout({

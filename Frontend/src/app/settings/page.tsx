@@ -1,17 +1,32 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from "react";
 import {
-  Sliders, ShieldCheck, Key, Cpu, Globe,
-  Eye, EyeOff, Save, Activity, Sparkles, CheckCircle2,
-  Trash2, Plus, Sparkle, Bot, User, UserCheck, Utensils
-} from 'lucide-react';
-import { PageContainer } from '@/components/common/PageContainer';
-import { PageHeader } from '@/components/common/PageHeader';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
-import { Select } from '@/components/ui/Select';
-import { LoadingSkeleton } from '@/components/ui/LoadingSkeleton';
+  Sliders,
+  ShieldCheck,
+  Key,
+  Cpu,
+  Globe,
+  Eye,
+  EyeOff,
+  Save,
+  Activity,
+  Sparkles,
+  CheckCircle2,
+  Trash2,
+  Plus,
+  Sparkle,
+  Bot,
+  User,
+  UserCheck,
+  Utensils,
+} from "lucide-react";
+import { PageContainer } from "@/components/common/PageContainer";
+import { PageHeader } from "@/components/common/PageHeader";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Select } from "@/components/ui/Select";
+import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 import {
   useProfile,
   useUpdateProfile,
@@ -19,10 +34,11 @@ import {
   useCreateAiConfig,
   useActivateAiConfig,
   useDeleteAiConfig,
-  useTestConnection
-} from '@/hooks/useUser';
-import { cn } from '@/lib/utils';
-import { toast } from 'sonner';
+  useTestConnection,
+} from "@/hooks/useUser";
+import { cn } from "@/lib/utils";
+import { toast } from "sonner";
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export default function SettingsPage() {
   // Query Profile
@@ -30,7 +46,8 @@ export default function SettingsPage() {
   const updateProfileMutation = useUpdateProfile();
 
   // Saved AI presets query/mutations
-  const { data: savedConfigs = [], isLoading: isLoadingConfigs } = useAiConfigs();
+  const { data: savedConfigs = [], isLoading: isLoadingConfigs } =
+    useAiConfigs();
   const createConfigMutation = useCreateAiConfig();
   const activateConfigMutation = useActivateAiConfig();
   const deleteConfigMutation = useDeleteAiConfig();
@@ -38,55 +55,71 @@ export default function SettingsPage() {
 
   // Profile Form States
   const PROTEIN_OPTIONS = [
-    { value: 'chicken', label: 'Chicken & Poultry' },
-    { value: 'mutton', label: 'Mutton & Lamb' },
-    { value: 'fish', label: 'Fish & Seafood' },
-    { value: 'eggs', label: 'Eggs' },
-    { value: 'dairy', label: 'Dairy (Milk, Butter, Cheese)' },
-    { value: 'beef', label: 'Beef / Steak' },
-    { value: 'pork', label: 'Pork / Bacon' },
+    { value: "chicken", label: "Chicken & Poultry" },
+    { value: "mutton", label: "Mutton & Lamb" },
+    { value: "fish", label: "Fish & Seafood" },
+    { value: "eggs", label: "Eggs" },
+    { value: "dairy", label: "Dairy (Milk, Butter, Cheese)" },
+    { value: "beef", label: "Beef / Steak" },
+    { value: "pork", label: "Pork / Bacon" },
   ];
 
-  const [profileName, setProfileName] = useState('');
-  const [dietType, setDietType] = useState('none'); // 'none' | 'veg' | 'vegan' | 'custom'
+  const [profileName, setProfileName] = useState("");
+  const [dietType, setDietType] = useState("none"); // 'none' | 'veg' | 'vegan' | 'custom'
   const [allowedProteins, setAllowedProteins] = useState<string[]>([]);
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [showCurrentPassword, setShowCurrentPassword] = useState(false);
   const [showNewPassword, setShowNewPassword] = useState(false);
 
   // Sync profile details on load
   useEffect(() => {
     if (profile) {
-      setProfileName(profile.name || '');
-      const pref = profile.dietaryPreference || 'none';
-      if (pref === 'none' || pref === 'veg' || pref === 'vegan') {
+      setProfileName(profile.name || "");
+      const pref = profile.dietaryPreference || "none";
+      if (pref === "none" || pref === "veg" || pref === "vegan") {
         setDietType(pref);
-        if (pref === 'veg') {
-          setAllowedProteins(['dairy']);
-        } else if (pref === 'vegan') {
+        if (pref === "veg") {
+          setAllowedProteins(["dairy"]);
+        } else if (pref === "vegan") {
           setAllowedProteins([]);
         } else {
-          setAllowedProteins(['chicken', 'mutton', 'fish', 'beef', 'pork', 'eggs', 'dairy']);
+          setAllowedProteins([
+            "chicken",
+            "mutton",
+            "fish",
+            "beef",
+            "pork",
+            "eggs",
+            "dairy",
+          ]);
         }
-      } else if (pref.startsWith('custom:')) {
-        setDietType('custom');
+      } else if (pref.startsWith("custom:")) {
+        setDietType("custom");
         const parsed = pref
-          .replace('custom:', '')
-          .split(',')
+          .replace("custom:", "")
+          .split(",")
           .map((s) => s.trim())
           .filter(Boolean);
         setAllowedProteins(parsed);
       } else {
         // Fallback for older legacy string presets
-        setDietType('custom');
-        if (pref === 'seafood') {
-          setAllowedProteins(['fish', 'eggs', 'dairy']);
-        } else if (pref === 'indian-non-veg') {
-          setAllowedProteins(['chicken', 'mutton', 'fish', 'eggs', 'dairy']);
-        } else if (pref === 'non-veg') {
-          setAllowedProteins(['chicken', 'mutton', 'fish', 'beef', 'pork', 'eggs', 'dairy']);
+        setDietType("custom");
+        if (pref === "seafood") {
+          setAllowedProteins(["fish", "eggs", "dairy"]);
+        } else if (pref === "indian-non-veg") {
+          setAllowedProteins(["chicken", "mutton", "fish", "eggs", "dairy"]);
+        } else if (pref === "non-veg") {
+          setAllowedProteins([
+            "chicken",
+            "mutton",
+            "fish",
+            "beef",
+            "pork",
+            "eggs",
+            "dairy",
+          ]);
         }
       }
     }
@@ -106,45 +139,74 @@ export default function SettingsPage() {
 
   // Add new config states
   const [showAddForm, setShowAddForm] = useState(false);
-  const [name, setName] = useState('');
-  const [provider, setProvider] = useState('custom');
-  const [apiKey, setApiKey] = useState('');
-  const [baseUrl, setBaseUrl] = useState('');
-  const [model, setModel] = useState('');
+  const [name, setName] = useState("");
+  const [provider, setProvider] = useState("custom");
+  const [apiKey, setApiKey] = useState("");
+  const [baseUrl, setBaseUrl] = useState("");
+  const [model, setModel] = useState("");
   const [showKey, setShowKey] = useState(false);
   const [setAsActive, setSetAsActive] = useState(true);
+  const [configToDelete, setConfigToDelete] = useState<any | null>(null);
+
+  const handleDeleteConfirm = () => {
+    if (configToDelete) {
+      deleteConfigMutation.mutate(configToDelete.id, {
+        onSuccess: () => {
+          setConfigToDelete(null);
+        },
+      });
+    }
+  };
 
   // Save Profile Preferences
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
     if (!profileName.trim()) {
-      toast.error('Name is required.');
-      return;
-    }
-    if (newPassword && newPassword !== confirmPassword) {
-      toast.error('New passwords do not match!');
+      toast.error("Name is required.");
       return;
     }
 
     let finalPreference = dietType;
-    if (dietType === 'custom') {
-      finalPreference = `custom:${allowedProteins.join(',')}`;
+    if (dietType === "custom") {
+      finalPreference = `custom:${allowedProteins.join(",")}`;
     }
 
     updateProfileMutation.mutate(
       {
         name: profileName.trim(),
         dietaryPreference: finalPreference,
-        currentPassword: currentPassword || undefined,
-        newPassword: newPassword || undefined,
+      }
+    );
+  };
+
+  // Update Password
+  const handleUpdatePassword = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!currentPassword) {
+      toast.error("Current password is required.");
+      return;
+    }
+    if (!newPassword) {
+      toast.error("New password is required.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.error("New passwords do not match!");
+      return;
+    }
+
+    updateProfileMutation.mutate(
+      {
+        currentPassword,
+        newPassword,
       },
       {
         onSuccess: () => {
-          setCurrentPassword('');
-          setNewPassword('');
-          setConfirmPassword('');
+          setCurrentPassword("");
+          setNewPassword("");
+          setConfirmPassword("");
         },
-      }
+      },
     );
   };
 
@@ -174,23 +236,26 @@ export default function SettingsPage() {
       },
       {
         onSuccess: () => {
-          setName('');
-          setApiKey('');
-          setBaseUrl('');
-          setModel('');
+          setName("");
+          setApiKey("");
+          setBaseUrl("");
+          setModel("");
           setSetAsActive(true);
           setShowAddForm(false);
         },
-      }
+      },
     );
   };
 
-  const isSystemDefaultActive = !savedConfigs.some(c => c.isActive);
+  const isSystemDefaultActive = !savedConfigs.some((c) => c.isActive);
 
   return (
     <PageContainer>
       {/* Background glow decoration */}
-      <div className="pointer-events-none absolute right-10 top-10 h-72 w-72 rounded-full bg-orange-400/5 blur-3xl dark:bg-orange-500/5" aria-hidden="true" />
+      <div
+        className="pointer-events-none absolute right-10 top-10 h-72 w-72 rounded-full bg-orange-400/5 blur-3xl dark:bg-orange-500/5"
+        aria-hidden="true"
+      />
 
       <PageHeader
         title="Settings & Preferences"
@@ -198,7 +263,6 @@ export default function SettingsPage() {
       />
 
       <div className="space-y-8">
-        
         {/* PROFILE SETTINGS SECTION */}
         <div className="bg-white border border-stone-200 rounded-2xl p-6 dark:border-zinc-800 dark:bg-zinc-950 shadow-sm space-y-5">
           <div className="flex items-center gap-2 text-orange-600 dark:text-orange-400 font-semibold text-sm">
@@ -239,20 +303,28 @@ export default function SettingsPage() {
                       onChange={(e) => {
                         const val = e.target.value;
                         setDietType(val);
-                        if (val === 'veg') {
-                          setAllowedProteins(['dairy']);
-                        } else if (val === 'vegan') {
+                        if (val === "veg") {
+                          setAllowedProteins(["dairy"]);
+                        } else if (val === "vegan") {
                           setAllowedProteins([]);
-                        } else if (val === 'none') {
-                          setAllowedProteins(['chicken', 'mutton', 'fish', 'beef', 'pork', 'eggs', 'dairy']);
+                        } else if (val === "none") {
+                          setAllowedProteins([
+                            "chicken",
+                            "mutton",
+                            "fish",
+                            "beef",
+                            "pork",
+                            "eggs",
+                            "dairy",
+                          ]);
                         }
                       }}
                       disabled={isUpdatingProfile}
                       options={[
-                        { value: 'none', label: 'None (Eat Anything)' },
-                        { value: 'veg', label: 'Vegetarian' },
-                        { value: 'vegan', label: 'Vegan' },
-                        { value: 'custom', label: 'Custom / Flexitarian' },
+                        { value: "none", label: "None (Eat Anything)" },
+                        { value: "veg", label: "Vegetarian" },
+                        { value: "vegan", label: "Vegan" },
+                        { value: "custom", label: "Custom / Flexitarian" },
                       ]}
                     />
                   </div>
@@ -262,12 +334,16 @@ export default function SettingsPage() {
                     <h5 className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
                       Allowed Foods & Proteins
                     </h5>
-                    
+
                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                       {PROTEIN_OPTIONS.map((opt) => {
                         const isChecked = allowedProteins.includes(opt.value);
-                        const isDisabled = isUpdatingProfile || dietType === 'vegan' || dietType === 'veg' || dietType === 'none';
-                        
+                        const isDisabled =
+                          isUpdatingProfile ||
+                          dietType === "vegan" ||
+                          dietType === "veg" ||
+                          dietType === "none";
+
                         return (
                           <label
                             key={opt.value}
@@ -276,7 +352,9 @@ export default function SettingsPage() {
                               isChecked
                                 ? "bg-orange-50/50 border-orange-200 text-orange-850 dark:bg-orange-950/10 dark:border-orange-900/40 dark:text-orange-350"
                                 : "bg-white border-stone-200 text-stone-500 dark:bg-zinc-950 dark:border-zinc-900 dark:text-zinc-500",
-                              isDisabled ? "opacity-60 cursor-not-allowed" : "cursor-pointer hover:border-orange-200"
+                              isDisabled
+                                ? "opacity-60 cursor-not-allowed"
+                                : "cursor-pointer hover:border-orange-200",
                             )}
                           >
                             <input
@@ -291,72 +369,14 @@ export default function SettingsPage() {
                         );
                       })}
                     </div>
-                    
-                    {dietType !== 'custom' && (
+
+                    {dietType !== "custom" && (
                       <p className="text-[10px] text-stone-400 dark:text-zinc-550 italic">
-                        Selections are pre-configured based on your general Diet Type. Choose "Custom / Flexitarian" to toggle specific foods individually.
+                        Selections are pre-configured based on your general Diet
+                        Type. Choose "Custom / Flexitarian" to toggle specific
+                        foods individually.
                       </p>
                     )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Password change divider / fields */}
-              <div className="border-t border-orange-50 pt-4 dark:border-zinc-900 space-y-4">
-                <h4 className="text-xs font-bold text-stone-700 dark:text-zinc-400 uppercase tracking-wide">
-                  Change Password (Leave blank to keep current)
-                </h4>
-
-                <div className="grid gap-4 sm:grid-cols-3">
-                  <div className="space-y-1.5">
-                    <label className="block text-[11px] font-semibold text-stone-500">Current Password</label>
-                    <div className="relative">
-                      <Input
-                        type={showCurrentPassword ? 'text' : 'password'}
-                        value={currentPassword}
-                        onChange={(e) => setCurrentPassword(e.target.value)}
-                        disabled={isUpdatingProfile}
-                        placeholder="••••••••"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                        className="absolute inset-y-0 right-0 flex items-center pr-3 text-stone-400"
-                      >
-                        {showCurrentPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="block text-[11px] font-semibold text-stone-500">New Password</label>
-                    <div className="relative">
-                      <Input
-                        type={showNewPassword ? 'text' : 'password'}
-                        value={newPassword}
-                        onChange={(e) => setNewPassword(e.target.value)}
-                        disabled={isUpdatingProfile}
-                        placeholder="••••••••"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowNewPassword(!showNewPassword)}
-                        className="absolute inset-y-0 right-0 flex items-center pr-3 text-stone-400"
-                      >
-                        {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="block text-[11px] font-semibold text-stone-500">Confirm New Password</label>
-                    <Input
-                      type="password"
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      disabled={isUpdatingProfile}
-                      placeholder="••••••••"
-                    />
                   </div>
                 </div>
               </div>
@@ -375,6 +395,99 @@ export default function SettingsPage() {
               </div>
             </form>
           )}
+        </div>
+
+        {/* SECURITY SETTINGS SECTION */}
+        <div className="bg-white border border-stone-200 rounded-2xl p-6 dark:border-zinc-800 dark:bg-zinc-950 shadow-sm space-y-5">
+          <div className="flex items-center gap-2 text-orange-600 dark:text-orange-400 font-semibold text-sm">
+            <Key className="h-4.5 w-4.5" />
+            <span>Security Settings</span>
+          </div>
+
+          <form onSubmit={handleUpdatePassword} className="space-y-5">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="space-y-1.5">
+                <label className="block text-[11px] font-semibold text-stone-500">
+                  Current Password *
+                </label>
+                <div className="relative">
+                  <Input
+                    type={showCurrentPassword ? "text" : "password"}
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    disabled={isUpdatingProfile}
+                    placeholder="••••••••"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-stone-400"
+                  >
+                    {showCurrentPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-[11px] font-semibold text-stone-500">
+                  New Password *
+                </label>
+                <div className="relative">
+                  <Input
+                    type={showNewPassword ? "text" : "password"}
+                    value={newPassword}
+                    onChange={(e) => setNewPassword(e.target.value)}
+                    disabled={isUpdatingProfile}
+                    placeholder="••••••••"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowNewPassword(!showNewPassword)}
+                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-stone-400"
+                  >
+                    {showNewPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="block text-[11px] font-semibold text-stone-500">
+                  Confirm New Password *
+                </label>
+                <Input
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  disabled={isUpdatingProfile}
+                  placeholder="••••••••"
+                  required
+                />
+              </div>
+            </div>
+
+            {/* Submit Password */}
+            <div className="flex justify-end pt-2">
+              <Button
+                type="submit"
+                isLoading={isUpdatingProfile}
+                disabled={isUpdatingProfile}
+                className="bg-orange-600 hover:bg-orange-700 text-white cursor-pointer gap-2"
+              >
+                <ShieldCheck className="h-4 w-4" />
+                Change Password
+              </Button>
+            </div>
+          </form>
         </div>
 
         {/* AI INTEGRATIONS SECTION */}
@@ -408,7 +521,7 @@ export default function SettingsPage() {
                   "relative flex flex-col justify-between p-5 rounded-2xl border bg-white shadow-sm transition-all duration-200 cursor-pointer dark:bg-zinc-950",
                   isSystemDefaultActive
                     ? "border-orange-500 ring-2 ring-orange-500/20"
-                    : "border-stone-200 hover:border-orange-200 hover:shadow-md dark:border-zinc-800 dark:hover:border-zinc-700"
+                    : "border-stone-200 hover:border-orange-200 hover:shadow-md dark:border-zinc-800 dark:hover:border-zinc-700",
                 )}
                 onClick={() => {
                   if (!isSystemDefaultActive) {
@@ -444,7 +557,9 @@ export default function SettingsPage() {
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Cpu className="h-3.5 w-3.5 text-stone-400 shrink-0" />
-                      <span className="truncate">Llama 3.3 70B (Or env configured)</span>
+                      <span className="truncate">
+                        Llama 3.3 70B (Or env configured)
+                      </span>
                     </div>
                   </div>
                 </div>
@@ -476,7 +591,7 @@ export default function SettingsPage() {
                       "relative flex flex-col justify-between p-5 rounded-2xl border bg-white shadow-sm transition-all duration-200 cursor-pointer dark:bg-zinc-950",
                       isActive
                         ? "border-orange-500 ring-2 ring-orange-500/20"
-                        : "border-stone-200 hover:border-orange-200 hover:shadow-md dark:border-zinc-800 dark:hover:border-zinc-700"
+                        : "border-stone-200 hover:border-orange-200 hover:shadow-md dark:border-zinc-800 dark:hover:border-zinc-700",
                     )}
                     onClick={() => {
                       if (!isActive) {
@@ -539,14 +654,14 @@ export default function SettingsPage() {
                           Currently Active
                         </div>
                       )}
-                      
+
                       <Button
-                        variant="destructive"
+                        variant="outline"
                         size="icon"
-                        className="h-8 w-8 shrink-0 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 border-stone-200 dark:border-zinc-800"
+                        className="bg-transparent h-8 w-8 shrink-0 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20 border-stone-200 dark:border-zinc-800"
                         onClick={(e) => {
                           e.stopPropagation();
-                          deleteConfigMutation.mutate(config.id);
+                          setConfigToDelete(config);
                         }}
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -601,7 +716,10 @@ export default function SettingsPage() {
                     onChange={(e) => setProvider(e.target.value)}
                     disabled={isSaving || isTesting}
                     options={[
-                      { value: 'custom', label: 'Custom OpenAI-Compatible API' },
+                      {
+                        value: "custom",
+                        label: "Custom OpenAI-Compatible API",
+                      },
                     ]}
                   />
                 </div>
@@ -615,7 +733,7 @@ export default function SettingsPage() {
                 <div className="relative">
                   <Input
                     placeholder="sk-..."
-                    type={showKey ? 'text' : 'password'}
+                    type={showKey ? "text" : "password"}
                     value={apiKey}
                     onChange={(e) => setApiKey(e.target.value)}
                     disabled={isSaving || isTesting}
@@ -626,7 +744,11 @@ export default function SettingsPage() {
                     onClick={() => setShowKey(!showKey)}
                     className="absolute inset-y-0 right-0 flex items-center pr-3 text-stone-400 hover:text-stone-600 dark:hover:text-zinc-200"
                   >
-                    {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                    {showKey ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
                   </button>
                 </div>
               </div>
@@ -669,7 +791,10 @@ export default function SettingsPage() {
                   disabled={isSaving || isTesting}
                   className="rounded border-stone-300 text-orange-600 focus:ring-orange-500 h-4 w-4"
                 />
-                <label htmlFor="setActiveCheckbox" className="text-xs text-stone-600 dark:text-zinc-400 font-semibold cursor-pointer">
+                <label
+                  htmlFor="setActiveCheckbox"
+                  className="text-xs text-stone-600 dark:text-zinc-400 font-semibold cursor-pointer"
+                >
                   Activate this configuration immediately upon saving
                 </label>
               </div>
@@ -701,6 +826,18 @@ export default function SettingsPage() {
           </div>
         )}
       </div>
+
+      <ConfirmDialog
+        isOpen={configToDelete !== null}
+        onOpenChange={(isOpen) => !isOpen && setConfigToDelete(null)}
+        title="Delete AI Integration"
+        description={`Are you sure you want to delete "${configToDelete?.name || "this configuration"}"? This action cannot be undone.`}
+        cancelText="Cancel"
+        confirmText="Delete permanently"
+        onConfirm={handleDeleteConfirm}
+        isLoading={deleteConfigMutation.isPending}
+        variant="destructive"
+      />
     </PageContainer>
   );
 }

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Search, ChevronLeft, ChevronRight, ChefHat, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { useRecipes } from '@/hooks/useRecipes';
+import { useDebounce } from '@/hooks/useDebounce';
 import { PageContainer } from '@/components/common/PageContainer';
 import { PageHeader } from '@/components/common/PageHeader';
 import { RecipeCard } from '@/components/recipes/RecipeCard';
@@ -15,10 +16,11 @@ import { Button } from '@/components/ui/Button';
 
 export default function RecipesPage() {
   const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounce(search, 400);
   const [page, setPage] = useState(1);
 
   // Queries the backend for recipes (cache synchronized by React Query)
-  const { data, isLoading, isError, refetch } = useRecipes(search, page);
+  const { data, isLoading, isError, refetch } = useRecipes(debouncedSearch, page);
 
   const recipes = data?.recipes || [];
   const totalPages = data?.pages || 1;

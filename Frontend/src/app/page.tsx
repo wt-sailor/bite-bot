@@ -112,15 +112,7 @@ export default function LandingPage() {
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2.5 group" aria-label="BiteBot home">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-orange-500 to-red-600 shadow-lg shadow-orange-500/30">
-              <Flame className="h-4 w-4 text-white" aria-hidden="true" />
-            </div>
-            <span
-              className="text-xl font-bold text-orange-900 dark:text-orange-100"
-              style={{ fontFamily: "'Playfair Display SC', Georgia, serif" }}
-            >
-              BiteBot
-            </span>
+            <img src="/logo.svg" alt="BiteBot Logo" className="h-10 w-auto dark:brightness-110" />
           </Link>
 
           {/* Nav actions */}

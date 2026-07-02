@@ -16,15 +16,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="relative z-10 w-full max-w-md space-y-8">
           {/* Brand mark */}
           <div className="flex flex-col items-center gap-3">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-red-600 shadow-xl shadow-orange-500/30">
-              <Flame className="h-7 w-7 text-white" aria-hidden="true" />
-            </div>
-            <h2
-              className="text-center text-3xl font-extrabold text-stone-900 dark:text-orange-50"
-              style={{ fontFamily: "'Playfair Display SC', Georgia, serif" }}
-            >
-              BiteBot
-            </h2>
+            <img src="/logo.svg" alt="BiteBot Logo" className="h-16 w-auto dark:brightness-110" />
             <p className="text-center text-sm text-stone-500 dark:text-stone-400">
               Your AI-powered kitchen companion
             </p>

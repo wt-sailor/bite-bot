@@ -30,7 +30,13 @@ export class AiController {
   async generate(@Request() req: any, @Body() dto: GenerateRecipeDto) {
     const reply = await this.aiService.generateRecipe(dto, req.user.userId);
     try {
-      return { recipe: JSON.parse(reply) };
+      let cleaned = reply.trim();
+      const firstBrace = cleaned.indexOf('{');
+      const lastBrace = cleaned.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+        cleaned = cleaned.substring(firstBrace, lastBrace + 1);
+      }
+      return { recipe: JSON.parse(cleaned) };
     } catch {
       return { recipe: reply };
     }

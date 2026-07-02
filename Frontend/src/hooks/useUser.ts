@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { userService, UserAiConfigPayload, CreateAiConfigPayload, UpdateProfilePayload } from '@/lib/api/user.service';
+import { useAuthStore } from '@/store/authStore';
 import { toast } from 'sonner';
 
 export const USER_KEYS = {
@@ -105,21 +106,17 @@ export function useDeleteAiConfig() {
 
 export function useUpdateProfile() {
   const queryClient = useQueryClient();
+  const updateUser = useAuthStore((state) => state.updateUser);
 
   return useMutation({
     mutationFn: (data: UpdateProfilePayload) => userService.updateProfile(data),
     onSuccess: (updatedProfile) => {
       queryClient.setQueryData(USER_KEYS.profile, updatedProfile);
       
-      const stored = localStorage.getItem('bitebot_user');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        localStorage.setItem('bitebot_user', JSON.stringify({
-          ...parsed,
-          name: updatedProfile.name,
-          dietaryPreference: updatedProfile.dietaryPreference,
-        }));
-      }
+      updateUser({
+        name: updatedProfile.name,
+        dietaryPreference: updatedProfile.dietaryPreference,
+      });
 
       toast.success('Profile settings updated successfully!');
     },

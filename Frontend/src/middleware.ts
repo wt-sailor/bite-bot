@@ -8,7 +8,8 @@ export function middleware(request: NextRequest) {
   const isProtectedPage = 
     pathname.startsWith('/dashboard') || 
     pathname.startsWith('/recipes') || 
-    pathname.startsWith('/ai');
+    pathname.startsWith('/ai') ||
+    pathname.startsWith('/settings');
 
   // Server-side redirect to dashboard if user has token and tries to access login/register
   if (isAuthPage && token) {
@@ -32,5 +33,6 @@ export const config = {
     '/dashboard/:path*',
     '/recipes/:path*',
     '/ai/:path*',
+    '/settings/:path*',
   ],
 };

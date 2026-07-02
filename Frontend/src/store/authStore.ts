@@ -9,6 +9,7 @@ interface AuthState {
   login: (accessToken: string) => void;
   logout: () => void;
   initialize: () => void;
+  updateUser: (userData: Partial<User>) => void;
 }
 
 // Client-side helper to decode JWT claims without external packages
@@ -77,6 +78,15 @@ export const useAuthStore = create<AuthState>((set) => ({
       user: null,
       isAuthenticated: false,
       isLoading: false,
+    });
+  },
+
+  updateUser: (userData) => {
+    set((state) => {
+      if (!state.user) return {};
+      const updatedUser = { ...state.user, ...userData };
+      localStorage.setItem('bitebot_user', JSON.stringify(updatedUser));
+      return { user: updatedUser };
     });
   },
 

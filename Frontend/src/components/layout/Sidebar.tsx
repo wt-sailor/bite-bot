@@ -42,7 +42,7 @@ const menuGroups = [
   {
     group: 'Settings',
     items: [
-      { name: 'AI Configuration',  href: '/settings',    icon: Sliders },
+      { name: 'Settings & Profile',  href: '/settings',    icon: Sliders },
     ],
   },
 ];
@@ -84,15 +84,7 @@ export function Sidebar({ isOpen = false, onClose, className }: SidebarProps) {
             onClick={handleLinkClick}
             className="flex items-center gap-2.5 group"
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-orange-500 to-red-600 shadow-md shadow-orange-400/30">
-              <Flame className="h-4 w-4 text-white" aria-hidden="true" />
-            </div>
-            <span
-              className="text-lg font-bold tracking-wide text-orange-800 group-hover:text-orange-600 dark:text-orange-200 dark:group-hover:text-orange-100 transition-colors duration-150"
-              style={{ fontFamily: "'Playfair Display SC', Georgia, serif" }}
-            >
-              BiteBot
-            </span>
+            <img src="/logo.svg" alt="BiteBot Logo" className="h-10 w-auto dark:brightness-110" />
           </Link>
 
           {onClose && (

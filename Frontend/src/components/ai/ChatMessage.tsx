@@ -28,6 +28,9 @@ function formatMessageContent(content: string) {
   const renderedNodes: React.ReactNode[] = [];
   let currentList: React.ReactNode[] = [];
   let currentListType: 'bullet' | 'ordered' | null = null;
+  
+  let inCodeBlock = false;
+  let codeBlockLines: string[] = [];
 
   const pushList = (key: string | number) => {
     if (currentList.length > 0) {
@@ -51,9 +54,70 @@ function formatMessageContent(content: string) {
 
   lines.forEach((line, idx) => {
     const cleanLine = line.trim();
+
+    // Handle code blocks
+    if (cleanLine.startsWith('```')) {
+      if (inCodeBlock) {
+        renderedNodes.push(
+          <pre key={`code-${idx}`} className="rounded-lg bg-stone-105 dark:bg-zinc-950 p-3.5 my-3 overflow-x-auto border border-stone-200 dark:border-zinc-800 font-mono text-xs text-stone-850 dark:text-zinc-200">
+            <code>{codeBlockLines.join('\n')}</code>
+          </pre>
+        );
+        codeBlockLines = [];
+        inCodeBlock = false;
+      } else {
+        pushList(idx);
+        inCodeBlock = true;
+      }
+      return;
+    }
+
+    if (inCodeBlock) {
+      codeBlockLines.push(line);
+      return;
+    }
+
     if (!cleanLine) {
       pushList(idx);
       renderedNodes.push(<div key={`space-${idx}`} className="h-2" />);
+      return;
+    }
+
+    // Headings
+    if (cleanLine.startsWith('### ')) {
+      pushList(idx);
+      const text = cleanLine.substring(4);
+      renderedNodes.push(
+        <h4
+          key={`h3-${idx}`}
+          className="text-sm font-bold text-stone-900 dark:text-orange-200 mt-3 mb-1"
+          dangerouslySetInnerHTML={{ __html: parseMarkdownInline(text) }}
+        />
+      );
+      return;
+    }
+    if (cleanLine.startsWith('## ')) {
+      pushList(idx);
+      const text = cleanLine.substring(3);
+      renderedNodes.push(
+        <h3
+          key={`h2-${idx}`}
+          className="text-base font-extrabold text-stone-900 dark:text-orange-200 mt-4 mb-1.5"
+          dangerouslySetInnerHTML={{ __html: parseMarkdownInline(text) }}
+        />
+      );
+      return;
+    }
+    if (cleanLine.startsWith('# ')) {
+      pushList(idx);
+      const text = cleanLine.substring(2);
+      renderedNodes.push(
+        <h2
+          key={`h1-${idx}`}
+          className="text-lg font-black text-stone-900 dark:text-orange-100 mt-5 mb-2"
+          dangerouslySetInnerHTML={{ __html: parseMarkdownInline(text) }}
+        />
+      );
       return;
     }
 
@@ -103,6 +167,14 @@ function formatMessageContent(content: string) {
     );
   });
 
+  // Handle any unclosed code block or list
+  if (inCodeBlock && codeBlockLines.length > 0) {
+    renderedNodes.push(
+      <pre key="code-final" className="rounded-lg bg-stone-105 dark:bg-zinc-950 p-3.5 my-3 overflow-x-auto border border-stone-200 dark:border-zinc-800 font-mono text-xs text-stone-850 dark:text-zinc-200">
+        <code>{codeBlockLines.join('\n')}</code>
+      </pre>
+    );
+  }
   pushList('final');
   return renderedNodes;
 }
